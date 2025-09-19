@@ -26,7 +26,11 @@ void delete_hash_map(hash_map_t* hash_map) {
 
     for(int i = 0; i < hash_map->size; i++) {
         bucket_t* current = hash_map->buckets[i];
-        while(current != NULL) {
+        while(current != NULL) {\
+            if(current->key.key_str != NULL) {
+                free(current->key.key_str);
+            }
+
             bucket_t* next = current->next;
             free(current);
             current = next;
@@ -37,7 +41,7 @@ void delete_hash_map(hash_map_t* hash_map) {
     free(hash_map);
 }
 
-void set_value_hash_map(hash_map_t* hash_map, const char* key, void* value) {
+void set_value_by_str_hash_map(hash_map_t* hash_map, const char* key, void* value) {
     if(hash_map == NULL || key == NULL) {
         return;
     }
@@ -45,20 +49,64 @@ void set_value_hash_map(hash_map_t* hash_map, const char* key, void* value) {
     uint32_t hashed_key = hash(key);
     size_t index = hashed_key % hash_map->size;
 
+    bucket_t* current = hash_map->buckets[index];
+    while (current != NULL) {
+        if (strcmp(current->key.key_str, key) == 0) {
+            // value can be string ??
+            current->value = value;
+            return;
+        }
+
+        current = current->next;
+    }
+
     bucket_t* bucket = (bucket_t*)malloc(sizeof(bucket_t));
     if(bucket == NULL) {
         return;
     }
 
-    bucket->key = strdup(key);
-    bucket->value = value;
-    bucket->next = NULL;
+    bucket->key.key_str = strdup(key);
+    if(bucket->key.key_str == NULL) {
+        free(bucket);
+        return;
+    }
 
+    bucket->value = value;
     bucket->next = hash_map->buckets[index];
     hash_map->buckets[index] = bucket;
 }
 
-void* get_value_hash_map(hash_map_t* hash_map, const char* key) {
+void set_value_by_int_hash_map(hash_map_t* hash_map, uint32_t key, void* value) {
+    if(hash_map == NULL) {
+        return;
+    }
+
+    uint32_t hashed_key = hash_uint32(key);
+    size_t index = hashed_key % hash_map->size;
+
+    bucket_t* current = hash_map->buckets[index];
+    while(current != NULL) {
+        if(current->key.key_int == key) {
+            // value can be string ??
+            current->value = value;
+            return;
+        }
+
+        current->next;
+    }
+
+    bucket_t* bucket = (bucket_t*)malloc(sizeof(bucket_t));
+    if(bucket == NULL) {
+        return;
+    }
+
+    bucket->key.key_int = key;
+    bucket->value = value;
+    bucket->next = hash_map->buckets[index];
+    hash_map->buckets[index] = bucket;
+}
+
+void* get_value_by_str_hash_map(hash_map_t* hash_map, const char* key) {
     if(hash_map == NULL || key == NULL) {
         return NULL;
     }
@@ -68,7 +116,27 @@ void* get_value_hash_map(hash_map_t* hash_map, const char* key) {
 
     bucket_t* current = hash_map->buckets[index];
     while(current != NULL) {
-        if(strcmp(current->key, key) == 0) {
+        if(strcmp(current->key.key_str, key) == 0) {
+            return current->value;
+        }
+
+        current = current->next;
+    }
+
+    return NULL;
+}
+
+void* get_value_by_int_hash_map(hash_map_t* hash_map, uint32_t key) {
+    if(hash_map == NULL) {
+        return NULL;
+    }
+
+    uint32_t hashed_key = hash_uint32(key);
+    size_t index = hashed_key % hash_map->size;
+
+    bucket_t* current = hash_map->buckets[index];
+    while(current != NULL) {
+        if(current->key.key_int == key) {
             return current->value;
         }
 

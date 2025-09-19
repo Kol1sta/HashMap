@@ -5,6 +5,6 @@
 #include "stdbool.h"
 
 uint32_t hash(const char* ptr);
-bool compare(const char* str, uint32_t expected_hash);
+uint32_t hash_uint32(uint32_t key);
 
 #endif

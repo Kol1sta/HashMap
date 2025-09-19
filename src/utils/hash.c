@@ -56,6 +56,9 @@ uint32_t hash(const char* ptr) {
     return hash_val;
 }
 
-bool compare(const char* str, uint32_t expected_hash) {
-    return hash(str) == expected_hash;
+uint32_t hash_uint32(uint32_t key) {
+    key = ((key >> 16) ^ key) * 0x45d9f3b;
+    key = ((key >> 16) ^ key) * 0x45d9f3b;
+    key = (key >> 16) ^ key;
+    return key;
 }
